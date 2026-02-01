@@ -1,0 +1,21 @@
+# Render Blueprint for deployment
+
+services:
+  - type: web
+    name: sentiment-serve
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt && python train_model.py
+    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_FORMAT
+        value: json
+      - key: MODEL_DIR
+        value: models/sentiment_v1
+      - key: PYTHON_VERSION
+        value: 3.11.0
