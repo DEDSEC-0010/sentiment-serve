@@ -17,13 +17,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
-import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import accuracy_score, classification_report
+from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report, accuracy_score
-
 
 TRAINING_DATA = [
     ("I love this product, it's amazing!", "positive"),
@@ -73,11 +71,11 @@ def train_model() -> tuple[Pipeline, dict]:
     """Train the sentiment analysis model."""
     texts = [item[0] for item in TRAINING_DATA]
     labels = [item[1] for item in TRAINING_DATA]
-    
+
     X_train, X_test, y_train, y_test = train_test_split(
         texts, labels, test_size=0.2, random_state=42, stratify=labels
     )
-    
+
     pipeline = Pipeline([
         ('tfidf', TfidfVectorizer(
             lowercase=True,
@@ -87,20 +85,20 @@ def train_model() -> tuple[Pipeline, dict]:
         )),
         ('classifier', MultinomialNB(alpha=0.1))
     ])
-    
+
     pipeline.fit(X_train, y_train)
-    
+
     y_pred = pipeline.predict(X_test)
     accuracy = accuracy_score(y_test, y_pred)
     report = classification_report(y_test, y_pred, output_dict=True)
-    
+
     print("\n" + "="*50)
     print("MODEL TRAINING COMPLETE")
     print("="*50)
     print(f"Accuracy: {accuracy:.2%}")
     print("\nClassification Report:")
     print(classification_report(y_test, y_pred))
-    
+
     metadata = {
         "model_name": "sentiment_classifier",
         "model_version": "1.0.0",
@@ -121,7 +119,7 @@ def train_model() -> tuple[Pipeline, dict]:
         "training_samples": len(X_train),
         "test_samples": len(X_test)
     }
-    
+
     return pipeline, metadata
 
 
@@ -129,16 +127,16 @@ def save_model(model: Pipeline, metadata: dict, model_dir: str = "models/sentime
     """Save model and metadata to disk."""
     model_path = Path(model_dir)
     model_path.mkdir(parents=True, exist_ok=True)
-    
+
     model_file = model_path / "model.joblib"
     joblib.dump(model, model_file, compress=3)
     print(f"\nModel saved to: {model_file}")
-    
+
     metadata_file = model_path / "metadata.json"
     with open(metadata_file, "w") as f:
         json.dump(metadata, f, indent=2, default=str)
     print(f"Metadata saved to: {metadata_file}")
-    
+
     model_size = model_file.stat().st_size / 1024
     print(f"Model size: {model_size:.1f} KB")
 
@@ -146,10 +144,10 @@ def save_model(model: Pipeline, metadata: dict, model_dir: str = "models/sentime
 def main():
     print("Training Sentiment Analysis Model...")
     print("-" * 50)
-    
+
     model, metadata = train_model()
     save_model(model, metadata)
-    
+
     print("\n" + "="*50)
     print("Testing predictions:")
     print("="*50)

@@ -19,11 +19,11 @@ from fastapi.responses import JSONResponse
 from loguru import logger
 
 from config.settings import get_settings
-from src.api.routes import predict, health
-from src.model.model_loader import get_model_loader, ModelLoadError
-from src.monitoring.logger import setup_logging, request_id_ctx
-from src.monitoring.metrics import record_request, record_error, set_model_info
+from src.api.routes import health, predict
+from src.model.model_loader import ModelLoadError, get_model_loader
 from src.monitoring.drift import get_drift_detector
+from src.monitoring.logger import request_id_ctx, setup_logging
+from src.monitoring.metrics import record_error, record_request, set_model_info
 
 
 @asynccontextmanager

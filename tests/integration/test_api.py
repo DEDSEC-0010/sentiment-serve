@@ -2,7 +2,6 @@
 Integration Tests for the API.
 """
 
-import pytest
 
 
 class TestHealthEndpoints:

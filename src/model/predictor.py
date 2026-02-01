@@ -9,8 +9,6 @@ Provides a clean API for making predictions with:
 
 from dataclasses import dataclass
 
-import numpy as np
-
 from src.model.model_loader import ModelLoader, get_model_loader
 
 
@@ -54,7 +52,7 @@ class Predictor:
         prediction = model.predict([processed_text])[0]
         proba = model.predict_proba([processed_text])[0]
 
-        probabilities = {cls: float(prob) for cls, prob in zip(classes, proba)}
+        probabilities = {cls: float(prob) for cls, prob in zip(classes, proba, strict=False)}
         confidence = float(max(proba))
 
         return PredictionResult(
@@ -83,8 +81,8 @@ class Predictor:
         probas = model.predict_proba(processed_texts)
 
         results = []
-        for text, pred, proba in zip(processed_texts, predictions, probas):
-            probabilities = {cls: float(prob) for cls, prob in zip(classes, proba)}
+        for text, pred, proba in zip(processed_texts, predictions, probas, strict=False):
+            probabilities = {cls: float(prob) for cls, prob in zip(classes, proba, strict=False)}
             results.append(
                 PredictionResult(
                     text=text,

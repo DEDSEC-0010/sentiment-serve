@@ -9,12 +9,11 @@ Exposes key metrics for monitoring:
 """
 
 from prometheus_client import (
+    CONTENT_TYPE_LATEST,
     Counter,
     Histogram,
     Info,
-    Gauge,
     generate_latest,
-    CONTENT_TYPE_LATEST,
 )
 
 PREDICTION_LATENCY = Histogram(

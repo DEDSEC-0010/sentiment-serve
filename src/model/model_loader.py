@@ -91,11 +91,11 @@ class ModelLoader:
             )
 
         except json.JSONDecodeError as e:
-            raise ModelLoadError(f"Invalid metadata JSON: {e}")
+            raise ModelLoadError(f"Invalid metadata JSON: {e}") from e
         except Exception as e:
             self._model = None
             self._metadata = None
-            raise ModelLoadError(f"Failed to load model: {e}")
+            raise ModelLoadError(f"Failed to load model: {e}") from e
 
     def unload(self) -> None:
         """Unload model from memory."""

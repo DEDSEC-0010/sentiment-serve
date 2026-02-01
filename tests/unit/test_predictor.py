@@ -2,9 +2,8 @@
 Unit Tests for the Predictor.
 """
 
-import pytest
 
-from src.model.predictor import Predictor, PredictionResult
+from src.model.predictor import PredictionResult, Predictor
 
 
 class TestPredictor:

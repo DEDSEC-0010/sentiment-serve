@@ -4,15 +4,14 @@ Dependency Injection for FastAPI.
 Provides model and predictor instances to route handlers.
 """
 
-from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends
 
-from src.model.model_loader import ModelLoader, get_model_loader
-from src.model.predictor import Predictor, get_predictor
-from src.monitoring.drift import DriftDetector, get_drift_detector
 from config.settings import Settings, get_settings
+from src.model.model_loader import ModelLoader, get_model_loader
+from src.model.predictor import Predictor
+from src.monitoring.drift import DriftDetector, get_drift_detector
 
 
 def get_model_loader_dep() -> ModelLoader:

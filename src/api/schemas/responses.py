@@ -4,7 +4,6 @@ Response Schemas - Output models for API responses.
 Provides consistent response structures with proper typing.
 """
 
-from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field

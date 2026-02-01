@@ -9,20 +9,20 @@ from time import perf_counter
 from fastapi import APIRouter, HTTPException, status
 from loguru import logger
 
-from src.api.dependencies import PredictorDep, DriftDetectorDep, ModelLoaderDep
-from src.api.schemas.requests import PredictRequest, BatchPredictRequest
+from src.api.dependencies import DriftDetectorDep, ModelLoaderDep, PredictorDep
+from src.api.schemas.requests import BatchPredictRequest, PredictRequest
 from src.api.schemas.responses import (
-    PredictionResponse,
     BatchPredictionResponse,
-    ModelInfoResponse,
     DriftStatsResponse,
     ErrorResponse,
+    ModelInfoResponse,
+    PredictionResponse,
 )
 from src.model.model_loader import ModelLoadError
 from src.monitoring.metrics import (
+    record_batch_size,
     record_prediction,
     record_prediction_latency,
-    record_batch_size,
 )
 
 router = APIRouter(prefix="/predict", tags=["Predictions"])
@@ -71,13 +71,13 @@ async def predict(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Model not loaded. Please try again later.",
-        )
+        ) from e
     except Exception as e:
         logger.exception("Prediction failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal server error during prediction",
-        )
+        ) from e
 
 
 @router.post(
@@ -135,13 +135,13 @@ async def predict_batch(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Model not loaded. Please try again later.",
-        )
+        ) from e
     except Exception as e:
         logger.exception("Batch prediction failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal server error during batch prediction",
-        )
+        ) from e
 
 
 model_router = APIRouter(prefix="/model", tags=["Model"])
