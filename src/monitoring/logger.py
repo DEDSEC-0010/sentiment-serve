@@ -11,13 +11,15 @@ import sys
 from contextvars import ContextVar
 from functools import wraps
 from time import perf_counter
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 
 from loguru import logger
 
 from config.settings import get_settings
 
 request_id_ctx: ContextVar[str] = ContextVar("request_id", default="no-request")
+
+F = TypeVar("F", bound=Callable[..., Any])
 
 
 def setup_logging() -> None:
@@ -27,9 +29,7 @@ def setup_logging() -> None:
     logger.remove()
 
     if settings.log_format == "json":
-        logger.add(
-            sys.stdout, level=settings.log_level, format="{message}", serialize=True
-        )
+        logger.add(sys.stdout, level=settings.log_level, format="{message}", serialize=True)
     else:
         logger.add(
             sys.stdout,
@@ -49,23 +49,21 @@ def setup_logging() -> None:
     )
 
 
-def get_logger():
+def get_logger() -> Any:
     """Get the configured logger instance."""
     return logger
 
 
-def log_execution_time(func: Callable) -> Callable:
+def log_execution_time(func: F) -> F:
     """Decorator to log function execution time."""
 
     @wraps(func)
-    async def async_wrapper(*args, **kwargs) -> Any:
+    async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
         start = perf_counter()
         try:
             result = await func(*args, **kwargs)
             duration = perf_counter() - start
-            logger.debug(
-                f"{func.__name__} completed", duration_ms=round(duration * 1000, 2)
-            )
+            logger.debug(f"{func.__name__} completed", duration_ms=round(duration * 1000, 2))
             return result
         except Exception as e:
             duration = perf_counter() - start
@@ -77,14 +75,12 @@ def log_execution_time(func: Callable) -> Callable:
             raise
 
     @wraps(func)
-    def sync_wrapper(*args, **kwargs) -> Any:
+    def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
         start = perf_counter()
         try:
             result = func(*args, **kwargs)
             duration = perf_counter() - start
-            logger.debug(
-                f"{func.__name__} completed", duration_ms=round(duration * 1000, 2)
-            )
+            logger.debug(f"{func.__name__} completed", duration_ms=round(duration * 1000, 2))
             return result
         except Exception as e:
             duration = perf_counter() - start

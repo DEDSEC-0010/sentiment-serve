@@ -28,7 +28,7 @@ class ModelLoader:
     _model: Any = None
     _metadata: dict | None = None
 
-    def __new__(cls):
+    def __new__(cls) -> "ModelLoader":
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
@@ -105,11 +105,13 @@ class ModelLoader:
 
     def get_version(self) -> str:
         """Get the loaded model version."""
-        return self.metadata.get("model_version", "unknown")
+        version = self.metadata.get("model_version", "unknown")
+        return str(version)
 
     def get_classes(self) -> list[str]:
         """Get the model's output classes."""
-        return self.metadata.get("classes", [])
+        classes = self.metadata.get("classes", [])
+        return list(classes)
 
 
 def get_model_loader() -> ModelLoader:

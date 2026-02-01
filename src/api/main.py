@@ -11,9 +11,9 @@ Creates and configures the FastAPI application with:
 import uuid
 from contextlib import asynccontextmanager
 from time import perf_counter
-from typing import AsyncGenerator
+from typing import Any, AsyncGenerator, Callable
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from loguru import logger
@@ -51,9 +51,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
 
         if "classes" in metadata:
-            expected_dist = {
-                cls: 1.0 / len(metadata["classes"]) for cls in metadata["classes"]
-            }
+            expected_dist = {cls: 1.0 / len(metadata["classes"]) for cls in metadata["classes"]}
             get_drift_detector().set_baseline(expected_dist)
 
     except ModelLoadError as e:
@@ -90,7 +88,7 @@ def create_app() -> FastAPI:
     )
 
     @app.middleware("http")
-    async def request_middleware(request: Request, call_next):
+    async def request_middleware(request: Request, call_next: Callable[[Request], Any]) -> Response:
         """Add request ID, logging, and metrics to each request."""
         request_id = str(uuid.uuid4())[:8]
         request_id_ctx.set(request_id)
@@ -124,7 +122,7 @@ def create_app() -> FastAPI:
             raise
 
     @app.exception_handler(Exception)
-    async def global_exception_handler(request: Request, exc: Exception):
+    async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         """Handle uncaught exceptions."""
         request_id = request_id_ctx.get()
         logger.exception(
@@ -148,7 +146,7 @@ def create_app() -> FastAPI:
     app.include_router(predict.model_router, prefix=settings.api_prefix)
 
     @app.get("/", include_in_schema=False)
-    async def root():
+    async def root() -> dict[str, str]:
         """Root endpoint redirect to docs."""
         return {
             "message": f"Welcome to {settings.app_name}",
